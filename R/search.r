@@ -8,9 +8,38 @@
 #'   arrival).
 #' @param throttle how many request per minute to perform.
 #' @param parse Logical. Whether to parse the response (otherwise you will get
-#'   the nested list returned by the API directly. Currently not all data is
-#'   parsed into the returned tibble (just what I tought was important).
-#' @return A data frame of connections.
+#'   the nested list returned by the API directly).
+#' @return A tibble with one row per connection. Details about the individual
+#'   legs of each connection (trains, operators, stops etc.) are stored in the
+#'   list column `sections`, and the stops of each leg in the nested list
+#'   column `stops`. Columns ending in `_rt` contain real-time information
+#'   (only available shortly before and during the journey; `NA` otherwise),
+#'   and `delay` is the delay at the destination. `load_1st` and `load_2nd`
+#'   contain the expected load (0 = unknown, 1 = low, 2 = medium, 3 = high, 4 =
+#'   exceptionally high, 99 = fully booked).
+#' @details
+#' ## Real-time information
+#'
+#' The API only reports real-time information (the `_rt` columns, `delay`,
+#' cancellations and alerts) for a window around the time of the request, so
+#' delays cannot be looked up after the fact. To study delays, run the search
+#' repeatedly while the trains are running and store the results. From a test
+#' with a single route (November 2026):
+#'
+#' - Legs that have already arrived usually keep their real-time information
+#'   for about 2--3 hours after arrival; most legs that arrived earlier have
+#'   lost it.
+#' - Upcoming legs mostly have real-time information from a few hours before
+#'   departure (roughly 0--4 hours ahead); beyond about 5 hours it is rare.
+#' - Real-time information is not limited to delayed trains: on-time trains
+#'   report real-time times equal to the planned ones. `NA` therefore means
+#'   "no information", not "on time".
+#' - Connections on previous days contain no real-time information at all, only
+#'   the message "Verbindung liegt in der Vergangenheit".
+#'
+#' These windows are not documented by Deutsche Bahn and may vary between
+#' trains and over time.
+#'
 #' @export
 #' @examples
 #' \dontrun{

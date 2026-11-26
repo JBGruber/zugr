@@ -26,14 +26,45 @@ arrival).}
 \item{throttle}{how many request per minute to perform.}
 
 \item{parse}{Logical. Whether to parse the response (otherwise you will get
-the nested list returned by the API directly. Currently not all data is
-parsed into the returned tibble (just what I tought was important).}
+the nested list returned by the API directly).}
 }
 \value{
-A data frame of connections.
+A tibble with one row per connection. Details about the individual
+legs of each connection (trains, operators, stops etc.) are stored in the
+list column \code{sections}, and the stops of each leg in the nested list
+column \code{stops}. Columns ending in \verb{_rt} contain real-time information
+(only available shortly before and during the journey; \code{NA} otherwise),
+and \code{delay} is the delay at the destination. \code{load_1st} and \code{load_2nd}
+contain the expected load (0 = unknown, 1 = low, 2 = medium, 3 = high, 4 =
+exceptionally high, 99 = fully booked).
 }
 \description{
 Search connections
+}
+\details{
+\subsection{Real-time information}{
+
+The API only reports real-time information (the \verb{_rt} columns, \code{delay},
+cancellations and alerts) for a window around the time of the request, so
+delays cannot be looked up after the fact. To study delays, run the search
+repeatedly while the trains are running and store the results. From a test
+with a single route (November 2026):
+\itemize{
+\item Legs that have already arrived usually keep their real-time information
+for about 2--3 hours after arrival; most legs that arrived earlier have
+lost it.
+\item Upcoming legs mostly have real-time information from a few hours before
+departure (roughly 0--4 hours ahead); beyond about 5 hours it is rare.
+\item Real-time information is not limited to delayed trains: on-time trains
+report real-time times equal to the planned ones. \code{NA} therefore means
+"no information", not "on time".
+\item Connections on previous days contain no real-time information at all, only
+the message "Verbindung liegt in der Vergangenheit".
+}
+
+These windows are not documented by Deutsche Bahn and may vary between
+trains and over time.
+}
 }
 \examples{
 \dontrun{

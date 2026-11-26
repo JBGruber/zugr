@@ -11,7 +11,6 @@ Description: What the package does (one paragraph).
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.2.3
 Imports: 
     cli,
     httr2,
@@ -19,6 +18,8 @@ Imports:
     lubridate,
     utils,
     purrr,
+    stats,
     tibble
 Suggests: 
     tidyverse
+Config/roxygen2/version: 8.1.1
